@@ -63,9 +63,9 @@ func (m *Markdown2Confluence) CreateClient() {
 }
 
 // SourceEnvironmentVariables overrides Markdown2Confluence with any environment variables that are set
-//  - CONFLUENCE_USERNAME
-//  - CONFLUENCE_PASSWORD
-//  - CONFLUENCE_ENDPOINT
+//   - CONFLUENCE_USERNAME
+//   - CONFLUENCE_PASSWORD
+//   - CONFLUENCE_ENDPOINT
 func (m *Markdown2Confluence) SourceEnvironmentVariables() {
 	var s string
 	s = os.Getenv("CONFLUENCE_USERNAME")
@@ -302,6 +302,16 @@ func validateInput(s string, msg string) {
 }
 
 func renderContent(filePath, s string, withHardWraps bool) (content string, images []string, err error) {
+	//return renderContentHtml(filePath, s, withHardWraps)
+	return renderContentMdPlugin(s)
+}
+
+func renderContentMdPlugin(s string) (content string, images []string, err error) {
+	return "<p><br /></p><ac:structured-macro ac:name=\"markdown\" ac:schema-version=\"1\"><ac:parameter ac:name=\"LinkifyHeaders\">false</ac:parameter><ac:plain-text-body><![CDATA[" +
+		s +
+		"]]></ac:plain-text-body></ac:structured-macro>\n<p><br /></p>", images, err
+}
+func renderContentHtml(filePath, s string, withHardWraps bool) (content string, images []string, err error) {
 	confluenceExtension := e.NewConfluenceExtension(filePath)
 	ro := goldmark.WithRendererOptions(
 		html.WithXHTML(),
